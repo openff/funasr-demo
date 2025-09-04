@@ -1,0 +1,3 @@
+- ++model=paraformer-zh
+- +input=/home/jbj/openai/whisper/test/out6.wav
+- ++disable_update=True

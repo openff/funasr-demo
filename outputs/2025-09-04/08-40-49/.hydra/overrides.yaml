@@ -1,0 +1,4 @@
+- +model=/home/jbj/openai/modle/paraformer-zh
+- +vad_model=/home/jbj/openai/modle/fsmn-vad
+- +punc_model=/home/jbj/openai/modle/ct-punc
+- +input=/home/jbj/openai/whisper/test/out6.wav

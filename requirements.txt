@@ -1,0 +1,27 @@
+# FUNASR核心依赖
+funasr>=1.2.0
+modelscope>=1.9.0
+
+# PyTorch CPU版本（指定索引）
+--index-url https://download.pytorch.org/whl/cpu
+torch>=2.0.0,<3.0.0
+torchaudio>=2.0.0,<3.0.0
+
+# 音频处理（从默认PyPI安装）
+--index-url https://pypi.org/simple/
+soundfile>=0.12.0
+librosa>=0.9.0
+
+# 数值计算
+numpy>=1.21.0,<2.0.0
+scipy>=1.7.0
+
+# 网络和API
+requests>=2.25.0
+websockets>=8.0,<14.0  # Python 3.8兼容版本
+
+# 实时音频（可选）
+pyaudio>=0.2.11
+
+# Python版本兼容
+backports.zoneinfo>=0.2.1; python_version<"3.9"
