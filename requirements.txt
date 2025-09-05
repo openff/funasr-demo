@@ -20,8 +20,9 @@ scipy>=1.7.0
 requests>=2.25.0
 websockets>=8.0,<14.0  # Python 3.8兼容版本
 
-# 实时音频（可选）
+# 实时音频处理
 pyaudio>=0.2.11
+sounddevice>=0.4.6
 
 # Python版本兼容
 backports.zoneinfo>=0.2.1; python_version<"3.9"
