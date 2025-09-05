@@ -187,6 +187,40 @@ class RealTimeASR:
                 default_mark = " (默认)" if device == sd.query_devices(kind='input') else ""
                 print(f"   {i}: {device['name']}{default_mark}")
 
+            # 如果指定了音频设备，检查其兼容性
+            if self.audio_device is not None:
+                if self.audio_device < len(input_devices):
+                    selected_device = input_devices[self.audio_device]
+                    print(f"🔍 检查指定设备兼容性: {selected_device['name']}")
+                    
+                    # 检查是否支持单声道
+                    if selected_device['max_input_channels'] < self.channels:
+                        print(f"⚠️  设备 {self.audio_device} 不支持 {self.channels} 声道录音")
+                        print(f"   设备最大支持 {selected_device['max_input_channels']} 声道")
+                        print("🔄 回退到默认音频设备")
+                        self.audio_device = None
+                    else:
+                        # 测试采样率兼容性
+                        try:
+                            print(f"🧪 测试设备兼容性...")
+                            test_stream = sd.InputStream(
+                                device=self.audio_device,
+                                channels=self.channels,
+                                samplerate=self.sample_rate,
+                                dtype=self.dtype,
+                                blocksize=self.chunk_size
+                            )
+                            test_stream.close()
+                            print(f"✅ 设备兼容，支持 {self.sample_rate}Hz 采样率")
+                        except Exception as test_error:
+                            print(f"⚠️  设备不兼容: {test_error}")
+                            print(f"   设备默认采样率: {selected_device['default_samplerate']}Hz")
+                            print("🔄 回退到默认音频设备")
+                            self.audio_device = None
+                else:
+                    print(f"⚠️  设备索引 {self.audio_device} 超出范围，回退到默认设备")
+                    self.audio_device = None
+
             return True
 
         except Exception as e:
@@ -594,11 +628,30 @@ class RealTimeASR:
                 stream_params['device'] = self.audio_device
                 print(f"🎤 使用指定音频设备: {self.audio_device}")
 
-            self.audio_stream = sd.InputStream(**stream_params)
+            try:
+                self.audio_stream = sd.InputStream(**stream_params)
+                self.audio_stream.start()
+                print("✅ 录音已开始")
+            except Exception as device_error:
+                print(f"❌ 指定设备启动失败: {device_error}")
+                
+                # 如果指定设备失败，尝试使用默认设备
+                if self.audio_device is not None:
+                    print("🔄 尝试使用默认音频设备...")
+                    stream_params_default = stream_params.copy()
+                    stream_params_default.pop('device', None)  # 移除设备指定
+                    
+                    try:
+                        self.audio_stream = sd.InputStream(**stream_params_default)
+                        self.audio_stream.start()
+                        print("✅ 使用默认设备录音已开始")
+                        self.audio_device = None  # 标记为使用默认设备
+                    except Exception as default_error:
+                        print(f"❌ 默认设备也启动失败: {default_error}")
+                        raise default_error
+                else:
+                    raise device_error
 
-            self.audio_stream.start()
-
-            print("✅ 录音已开始")
             print("💡 按 Ctrl+C 停止录音")
             print("-" * 50)
 
