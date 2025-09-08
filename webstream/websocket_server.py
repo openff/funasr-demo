@@ -75,10 +75,10 @@ class WebSocketASRServer:
         self.is_running = False
 
         # 流式处理配置
-        self.chunk_size_config = [0, 10, 5]  # [0, 10, 5] 600ms
-        self.encoder_chunk_look_back = 4  # encoder自注意力回望的chunk数量
-        self.decoder_chunk_look_back = 1  # decoder交叉注意力回望的encoder chunk数量
-        self.chunk_stride = self.chunk_size_config[1] * 960  # 600ms对应的采样点数
+        self.chunk_size_config = [0, 5, 5]  # [0, 50, 5] 3000ms (3秒) 默认60ms 50*60=3000ms
+        self.encoder_chunk_look_back = 5  # encoder自注意力回望的chunk数量
+        self.decoder_chunk_look_back = 5  # decoder交叉注意力回望的encoder chunk数量
+        self.chunk_stride = self.chunk_size_config[1] * 960  # 3000ms对应的采样点数  50*960=48000/16000=3
 
         # 客户端连接管理
         self.clients = {}  # 存储每个客户端的状态
