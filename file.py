@@ -68,7 +68,7 @@ class EnhancedFunASR:
             self.asr_model = AutoModel(
                 model=self.asr_model_path,
                 device=self.device,
-                disable_update=True
+                disable_update=True, model_revision="v2.0.4"
             )
             print("✅ ASR 模型加载成功")
         except Exception as e:
@@ -81,7 +81,7 @@ class EnhancedFunASR:
             self.vad_model = AutoModel(
                 model=self.vad_model_path,
                 device=self.device,
-                disable_update=True
+                disable_update=True, model_revision="v2.0.4"
             )
             print("✅ VAD 模型加载成功")
         except Exception as e:
@@ -94,7 +94,7 @@ class EnhancedFunASR:
             self.punc_model = AutoModel(
                 model=self.punc_model_path,
                 device=self.device,
-                disable_update=True
+                disable_update=True, model_revision="v2.0.4"
             )
             print("✅ 标点预测模型加载成功")
         except Exception as e:
