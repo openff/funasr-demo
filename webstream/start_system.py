@@ -171,17 +171,17 @@ def main():
 
     try:
         # 启动WebSocket服务器
-        ws_process = start_websocket_server(
-            args.model, args.output, args.ws_host, args.ws_port
-        )
-        if ws_process:
-            processes['WebSocket服务器'] = ws_process
-        else:
-            print("❌ WebSocket服务器启动失败，退出")
-            return 1
+        # ws_process = start_websocket_server(
+        #     args.model, args.output, args.ws_host, args.ws_port
+        # )
+        # if ws_process:
+        #     processes['WebSocket服务器'] = ws_process
+        # else:
+        #     print("❌ WebSocket服务器启动失败，退出")
+        #     return 1
 
-        # 等待WebSocket服务器启动
-        time.sleep(2)
+        # # 等待WebSocket服务器启动
+        # time.sleep(2)
 
         # 启动HTTP服务器（如果需要）
         if not args.no_http:

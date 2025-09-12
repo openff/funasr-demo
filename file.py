@@ -24,7 +24,7 @@ class EnhancedFunASR:
     """增强的 FunASR 语音识别系统，集成 VAD 和 CT 功能"""
 
     def __init__(self,
-                 asr_model_path: str = "/home/jbj/openai/modle/funasr/paraformer-zh",
+                 asr_model_path: str = "/home/jbj/openai/modle/funasr/paraformer-zh-streaming",
                  vad_model_path: str = "/home/jbj/openai/modle/funasr/fsmn-vad",
                  punc_model_path: str = "/home/jbj/openai/modle/funasr/ct-punc",
                  device: str = "cpu"):
@@ -117,7 +117,8 @@ class EnhancedFunASR:
         try:
             # VAD 模型处理整个音频段
             vad_result = self.vad_model.generate(input=audio)
-
+            print(f"VAD 结果: {vad_result}")
+            # [{'key': 'rand_key_S71IRz1THrHZp', 'value': [[400, 960], [1240, 2510], [2910, 5980]]}]
             # 解析 VAD 结果
             if vad_result and len(vad_result) > 0:
                 # VAD 结果通常包含时间段信息
@@ -190,6 +191,10 @@ class EnhancedFunASR:
 
         try:
             punc_result = self.punc_model.generate(input=text)
+            print(f"标点预测结果: {punc_result}")
+            #[{'key': 'rand_key_7zOfbr6CZYh3q', 
+            # 'text': '少一点。但是大家只要去年做，在这儿的综合拿到的钱都会比去年多。但是我们。'
+            # , 'punc_array': tensor([1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 2])}]
             if punc_result and len(punc_result) > 0:
                 # 提取标点预测结果
                 if isinstance(punc_result[0], dict) and 'text' in punc_result[0]:
@@ -249,7 +254,8 @@ class EnhancedFunASR:
         if result['has_speech']:
             asr_result = self.recognize_speech(audio, asr_cache, is_final)
             result['asr_result'] = asr_result
-
+            print(f"ASR 结果: {asr_result}")
+            #ASR 结果: [{'key': 'rand_key_1t9EwL56nGisi', 'text': '然后我再说一下我们这个议程哈就是我会呃说个几分钟就是我们这一年'}]
             # 提取文本
             if asr_result and len(asr_result) > 0:
                 if isinstance(asr_result[0], dict) and 'text' in asr_result[0]:

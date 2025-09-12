@@ -366,7 +366,8 @@ def main():
         # 打印原始结果用于调试
         if args.verbose:
             logger.debug(f"原始结果: {raw_results}")
-
+        #原始结果:  说话人0: 0.1秒 - 23.8秒  24.1秒 - 32.2秒
+        # {'text': [[0.08, 23.84, 0], [24.12, 32.19, 1], [32.47, 34.7, 1], [34.7, 41.02, 0], [41.02, 48.64, 1], [48.64, 51.64, 0]]}
         # 格式化结果
         formatted_results = diarizer.format_results(raw_results)
 

@@ -50,9 +50,12 @@ class ASRClient {
         this.connectBtn = document.getElementById('connectBtn');
         this.recordBtn = document.getElementById('recordBtn');
         this.stopBtn = document.getElementById('stopBtn');
+        this.summaryBtn = document.getElementById('summaryBtn');
         this.serverUrlInput = document.getElementById('serverUrl');
         this.resultsList = document.getElementById('resultsList');
-        
+        this.summarySection = document.getElementById('summarySection');
+        this.summaryContent = document.getElementById('summaryContent');
+
         // 统计元素
         this.connectionTimeElement = document.getElementById('connectionTime');
         this.recordingTimeElement = document.getElementById('recordingTime');
@@ -122,6 +125,7 @@ class ASRClient {
                 this.updateStatus('🟢 已连接到服务器', 'connected');
                 this.connectBtn.textContent = '断开连接';
                 this.recordBtn.disabled = false;
+                this.summaryBtn.disabled = false;
                 console.log('WebSocket连接已建立');
             };
             
@@ -135,6 +139,7 @@ class ASRClient {
                 this.connectBtn.textContent = '连接服务器';
                 this.recordBtn.disabled = true;
                 this.stopBtn.disabled = true;
+                this.summaryBtn.disabled = true;
                 if (this.isRecording) {
                     this.stopRecording();
                 }
@@ -172,20 +177,24 @@ class ASRClient {
                 case 'connection_established':
                     console.log('服务器确认连接:', message.message);
                     break;
-                    
+
                 case 'recognition_result':
-                    this.displayResult(message.text, message.timestamp);
+                    this.displayResult(message.text, message.timestamp, message.speaker_id, message.has_punctuation);
                     break;
-                    
+
+                case 'summary_result':
+                    this.displaySummary(message.summary, message.timestamp);
+                    break;
+
                 case 'error':
                     console.error('服务器错误:', message.message);
                     alert('服务器错误: ' + message.message);
                     break;
-                    
+
                 case 'pong':
                     console.log('收到心跳响应');
                     break;
-                    
+
                 default:
                     console.log('未知消息类型:', message.type);
             }
@@ -356,36 +365,118 @@ class ASRClient {
     }
     
     // 显示识别结果
-    displayResult(text, timestamp) {
+    displayResult(text, timestamp, speakerId, hasPunctuation) {
         // 移除"暂无识别结果"提示
         const noResults = this.resultsList.querySelector('.no-results');
         if (noResults) {
             noResults.remove();
         }
-        
+
         // 创建结果元素
         const resultItem = document.createElement('div');
         resultItem.className = 'result-item';
-        
+
+        // 添加说话人样式
+        if (speakerId !== null && speakerId !== undefined) {
+            resultItem.classList.add(`speaker-${speakerId + 1}`);
+        }
+
         const timeElement = document.createElement('div');
         timeElement.className = 'result-time';
         timeElement.textContent = new Date(timestamp).toLocaleTimeString();
-        
+
+        // 添加说话人标签
+        if (speakerId !== null && speakerId !== undefined) {
+            const speakerElement = document.createElement('div');
+            speakerElement.className = 'speaker-label';
+            speakerElement.textContent = `说话人${speakerId}`;
+            resultItem.appendChild(speakerElement);
+        }
+
         const textElement = document.createElement('div');
         textElement.className = 'result-text';
         textElement.textContent = text;
-        
+
+        // 如果有标点预测，添加标识
+        if (hasPunctuation) {
+            textElement.title = '已添加标点预测';
+        }
+
         resultItem.appendChild(timeElement);
         resultItem.appendChild(textElement);
-        
+
         // 插入到列表顶部
         this.resultsList.insertBefore(resultItem, this.resultsList.firstChild);
-        
+
         // 更新统计
         this.stats.resultCount++;
         this.updateStats();
-        
-        console.log('识别结果:', text);
+
+        console.log('识别结果:', text, speakerId ? `(说话人${speakerId})` : '');
+    }
+
+    // 显示摘要结果
+    displaySummary(summary, timestamp) {
+        // 显示摘要区域
+        this.summarySection.style.display = 'block';
+
+        // 移除"暂无摘要内容"提示
+        const noSummary = this.summaryContent.querySelector('.no-results');
+        if (noSummary) {
+            noSummary.remove();
+        }
+
+        // 创建摘要元素
+        const summaryItem = document.createElement('div');
+        summaryItem.className = 'summary-item';
+
+        const timeElement = document.createElement('div');
+        timeElement.className = 'result-time';
+        timeElement.textContent = `生成时间: ${new Date(timestamp).toLocaleString()}`;
+
+        const summaryElement = document.createElement('div');
+        summaryElement.className = 'summary-text';
+        summaryElement.textContent = summary;
+
+        summaryItem.appendChild(timeElement);
+        summaryItem.appendChild(summaryElement);
+
+        // 清空之前的摘要并添加新摘要
+        this.summaryContent.innerHTML = '';
+        this.summaryContent.appendChild(summaryItem);
+
+        console.log('摘要生成完成:', summary);
+    }
+
+    // 请求生成摘要
+    requestSummary() {
+        if (!this.isConnected || !this.websocket) {
+            alert('请先连接到服务器');
+            return;
+        }
+
+        try {
+            const message = {
+                type: 'request_summary',
+                timestamp: new Date().toISOString()
+            };
+
+            this.websocket.send(JSON.stringify(message));
+            console.log('已请求生成摘要');
+
+            // 临时禁用按钮防止重复请求
+            this.summaryBtn.disabled = true;
+            this.summaryBtn.textContent = '生成中...';
+
+            setTimeout(() => {
+                this.summaryBtn.disabled = false;
+                this.summaryBtn.textContent = '生成摘要';
+            }, 3000);
+
+        } catch (error) {
+            console.error('请求摘要失败:', error);
+            alert('请求摘要失败: ' + error.message);
+        }
     }
     
     // 更新状态显示
@@ -436,6 +527,12 @@ class ASRClient {
         this.stats.resultCount = 0;
         this.updateStats();
     }
+
+    // 清空摘要
+    clearSummary() {
+        this.summaryContent.innerHTML = '<div class="no-results">暂无摘要内容</div>';
+        this.summarySection.style.display = 'none';
+    }
 }
 
 // 全局实例
@@ -467,4 +564,12 @@ function stopRecording() {
 
 function clearResults() {
     asrClient.clearResults();
+}
+
+function requestSummary() {
+    asrClient.requestSummary();
+}
+
+function clearSummary() {
+    asrClient.clearSummary();
 }

@@ -85,6 +85,16 @@
             box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
         }
 
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #5a6268);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.3);
+        }
+
         .btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
@@ -208,6 +218,40 @@
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
+        .result-item.speaker-1 {
+            border-left-color: #667eea;
+        }
+
+        .result-item.speaker-2 {
+            border-left-color: #28a745;
+        }
+
+        .result-item.speaker-3 {
+            border-left-color: #ffc107;
+        }
+
+        .result-item.speaker-4 {
+            border-left-color: #dc3545;
+        }
+
+        .speaker-label {
+            font-size: 0.8em;
+            color: #666;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .summary-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #28a745;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            white-space: pre-line;
+            font-family: 'Courier New', monospace;
+        }
+
         .result-time {
             color: #666;
             font-size: 0.9em;
@@ -304,6 +348,7 @@
             <button class="btn btn-primary" id="connectBtn" onclick="toggleConnection()">连接服务器</button>
             <button class="btn btn-primary" id="recordBtn" onclick="toggleRecording()" disabled>开始录音</button>
             <button class="btn btn-danger" id="stopBtn" onclick="stopRecording()" disabled>停止录音</button>
+            <button class="btn btn-secondary" id="summaryBtn" onclick="requestSummary()" disabled>生成摘要</button>
         </div>
 
         <div class="results">
@@ -313,6 +358,16 @@
             </h3>
             <div id="resultsList">
                 <div class="no-results">暂无识别结果</div>
+            </div>
+        </div>
+
+        <div class="results" id="summarySection" style="display: none;">
+            <h3>
+                📊 会话摘要
+                <button class="clear-btn" onclick="clearSummary()">清空</button>
+            </h3>
+            <div id="summaryContent">
+                <div class="no-results">暂无摘要内容</div>
             </div>
         </div>
 
