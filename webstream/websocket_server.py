@@ -765,25 +765,25 @@ class EnhancedWebSocketASRServer:
             # 输出：然后我再说一下我们这个议程哈，就是我。
 
             # 按句号分割处理后的文本
-            sentences = processed_text.split('。')
-            sentences = [s.strip() for s in sentences if s.strip()]
+            # sentences = processed_text.split('。')
+            # sentences = [s.strip() for s in sentences if s.strip()]
 
             # 统计信息
-            original_chars = len(full_text)
-            processed_chars = len(processed_text)
-            total_sentences = len(sentences)
-            speaker_changes = client_data['stats'].get('speaker_changes', 0)
-            session_duration = time.time() - client_data['stats']['start_time']
+            # original_chars = len(full_text)
+            # processed_chars = len(processed_text)
+            # total_sentences = len(sentences)
+            # speaker_changes = client_data['stats'].get('speaker_changes', 0)
+            # session_duration = time.time() - client_data['stats']['start_time']
 
             # 生成摘要
             summary_parts = []
-            summary_parts.append("📊 会话统计:")
-            summary_parts.append(f"   • 原始字符数: {original_chars}")
-            summary_parts.append(f"   • 处理后字符数: {processed_chars}")
-            summary_parts.append(f"   • 总句子数: {total_sentences}")
-            summary_parts.append(f"   • 说话人切换次数: {speaker_changes}")
-            summary_parts.append(f"   • 会话时长: {session_duration:.1f}秒")
-            summary_parts.append("")
+            # summary_parts.append("📊 会话统计:")
+            # summary_parts.append(f"   • 原始字符数: {original_chars}")
+            # summary_parts.append(f"   • 处理后字符数: {processed_chars}")
+            # summary_parts.append(f"   • 总句子数: {total_sentences}")
+            # summary_parts.append(f"   • 说话人切换次数: {speaker_changes}")
+            # summary_parts.append(f"   • 会话时长: {session_duration:.1f}秒")
+            # summary_parts.append("")
 
             # CT-PUNC处理对比
             summary_parts.append("🔧 CT-PUNC标点预测处理:")
@@ -791,36 +791,39 @@ class EnhancedWebSocketASRServer:
             summary_parts.append(f"   处理后文本: {processed_text}")
             summary_parts.append("")
 
+            #增加deepseek-ai/DeepSeek-R1-Distill-Qwen-7B模块，总结后的内容返回。
+
+
             # 关键内容提取（使用处理后的文本）
-            if total_sentences > 0:
-                summary_parts.append("📝 主要内容（已添加标点）:")
-                if total_sentences <= 6:
-                    for i, sentence in enumerate(sentences):
-                        summary_parts.append(f"   {i+1}. {sentence}。")
-                else:
-                    # 取前3句
-                    for i in range(min(3, total_sentences)):
-                        summary_parts.append(f"   {i+1}. {sentences[i]}。")
+            # if total_sentences > 0:
+            #     summary_parts.append("📝 主要内容（已添加标点）:")
+            #     if total_sentences <= 6:
+            #         for i, sentence in enumerate(sentences):
+            #             summary_parts.append(f"   {i+1}. {sentence}。")
+            #     else:
+            #         # 取前3句
+            #         for i in range(min(3, total_sentences)):
+            #             summary_parts.append(f"   {i+1}. {sentences[i]}。")
 
-                    if total_sentences > 6:
-                        summary_parts.append("   ...")
+            #         if total_sentences > 6:
+            #             summary_parts.append("   ...")
 
-                    # 取后3句
-                    for i in range(max(3, total_sentences-3), total_sentences):
-                        summary_parts.append(f"   {i+1}. {sentences[i]}。")
+            #         # 取后3句
+            #         for i in range(max(3, total_sentences-3), total_sentences):
+            #             summary_parts.append(f"   {i+1}. {sentences[i]}。")
 
             # 添加增强说话人识别统计信息
-            if self.enhanced_speaker_recognizer:
-                try:
-                    speaker_stats = self.enhanced_speaker_recognizer.get_speaker_statistics()
-                    summary_parts.append("")
-                    summary_parts.append("🎯 增强说话人识别统计:")
-                    summary_parts.append(f"   • 音频段数量: {speaker_stats['total_segments']}")
-                    summary_parts.append(f"   • 识别的说话人数: {speaker_stats['total_speakers']}")
-                    summary_parts.append(f"   • Embedding数量: {speaker_stats['embeddings_count']}")
-                    summary_parts.append(f"   • 日志文件: {speaker_stats['log_file']}")
-                except Exception as e:
-                    logger.warning(f"获取说话人统计信息失败: {e}")
+            # if self.enhanced_speaker_recognizer:
+            #     try:
+            #         speaker_stats = self.enhanced_speaker_recognizer.get_speaker_statistics()
+            #         summary_parts.append("")
+            #         summary_parts.append("🎯 增强说话人识别统计:")
+            #         summary_parts.append(f"   • 音频段数量: {speaker_stats['total_segments']}")
+            #         summary_parts.append(f"   • 识别的说话人数: {speaker_stats['total_speakers']}")
+            #         summary_parts.append(f"   • Embedding数量: {speaker_stats['embeddings_count']}")
+            #         summary_parts.append(f"   • 日志文件: {speaker_stats['log_file']}")
+            #     except Exception as e:
+            #         logger.warning(f"获取说话人统计信息失败: {e}")
 
             return "\n".join(summary_parts)
 
@@ -1117,7 +1120,10 @@ class EnhancedWebSocketASRServer:
                                     response["text"] = str(result_data)
 
                                 await websocket.send(json.dumps(response))
-
+                            else:
+                                await websocket.send(json.dumps({
+                                    "type": "unframe"
+                                }))
                     elif data.get("type") == "request_summary":
                         # 生成摘要请求
                         logger.info(f"客户端 {client_id} 请求生成摘要")

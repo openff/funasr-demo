@@ -109,66 +109,66 @@ def summarize_stream(prompt: str):
                 new_text = tokenizer.decode(generated_ids[-1:], skip_special_tokens=True)
                 yield new_text
 
-def summarize_stream_simple(prompt: str):
-    """
-    简化版流式生成，逐步累积输出完整文本
-    """
-    messages = [{"role": "user", "content": prompt}]
-    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-    model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
+# def summarize_stream_simple(prompt: str):
+#     """
+#     简化版流式生成，逐步累积输出完整文本
+#     """
+#     messages = [{"role": "user", "content": prompt}]
+#     text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+#     model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
     
-    input_length = model_inputs.input_ids.shape[1]
-    generated_text = ""
+#     input_length = model_inputs.input_ids.shape[1]
+#     generated_text = ""
     
-    with torch.no_grad():
-        # 手动控制生成过程
-        current_inputs = model_inputs.input_ids
-        past_key_values = None
+#     with torch.no_grad():
+#         # 手动控制生成过程
+#         current_inputs = model_inputs.input_ids
+#         past_key_values = None
         
-        for _ in range(256):  # 最大生成256个token
-            # 前向推理
-            outputs = model(
-                input_ids=current_inputs,
-                past_key_values=past_key_values,
-                use_cache=True
-            )
+#         for _ in range(256):  # 最大生成256个token
+#             # 前向推理
+#             outputs = model(
+#                 input_ids=current_inputs,
+#                 past_key_values=past_key_values,
+#                 use_cache=True
+#             )
             
-            # 获取下一个token的概率分布
-            next_token_logits = outputs.logits[0, -1, :]
+#             # 获取下一个token的概率分布
+#             next_token_logits = outputs.logits[0, -1, :]
             
-            # 应用采样策略
-            # Top-k 过滤
-            top_k_logits, top_k_indices = torch.topk(next_token_logits, 50)
-            # Top-p (nucleus) 采样
-            sorted_logits, sorted_indices = torch.sort(top_k_logits, descending=True)
-            cumulative_probs = torch.cumsum(torch.softmax(sorted_logits / 0.7, dim=-1), dim=-1)
-            sorted_indices_to_remove = cumulative_probs > 0.8
-            sorted_indices_to_remove[..., 1:] = sorted_indices_to_remove[..., :-1].clone()
-            sorted_indices_to_remove[..., 0] = 0
+#             # 应用采样策略
+#             # Top-k 过滤
+#             top_k_logits, top_k_indices = torch.topk(next_token_logits, 50)
+#             # Top-p (nucleus) 采样
+#             sorted_logits, sorted_indices = torch.sort(top_k_logits, descending=True)
+#             cumulative_probs = torch.cumsum(torch.softmax(sorted_logits / 0.7, dim=-1), dim=-1)
+#             sorted_indices_to_remove = cumulative_probs > 0.8
+#             sorted_indices_to_remove[..., 1:] = sorted_indices_to_remove[..., :-1].clone()
+#             sorted_indices_to_remove[..., 0] = 0
             
-            # 应用过滤
-            indices_to_remove = sorted_indices[sorted_indices_to_remove]
-            top_k_logits[torch.isin(top_k_indices, indices_to_remove)] = float('-inf')
+#             # 应用过滤
+#             indices_to_remove = sorted_indices[sorted_indices_to_remove]
+#             top_k_logits[torch.isin(top_k_indices, indices_to_remove)] = float('-inf')
             
-            # 采样下一个token
-            probs = torch.softmax(top_k_logits / 0.7, dim=-1)
-            next_token = torch.multinomial(probs, num_samples=1)
-            next_token_id = top_k_indices[next_token]
+#             # 采样下一个token
+#             probs = torch.softmax(top_k_logits / 0.7, dim=-1)
+#             next_token = torch.multinomial(probs, num_samples=1)
+#             next_token_id = top_k_indices[next_token]
             
-            # 检查是否为结束token
-            if next_token_id.item() == tokenizer.eos_token_id:
-                break
+#             # 检查是否为结束token
+#             if next_token_id.item() == tokenizer.eos_token_id:
+#                 break
                 
-            # 解码新token
-            new_text = tokenizer.decode([next_token_id.item()], skip_special_tokens=True)
-            generated_text += new_text
+#             # 解码新token
+#             new_text = tokenizer.decode([next_token_id.item()], skip_special_tokens=True)
+#             generated_text += new_text
             
-            # 更新输入（只需要新token）
-            current_inputs = next_token_id.unsqueeze(0)
-            past_key_values = outputs.past_key_values
+#             # 更新输入（只需要新token）
+#             current_inputs = next_token_id.unsqueeze(0)
+#             past_key_values = outputs.past_key_values
             
-            # 流式输出
-            yield generated_text
+#             # 流式输出
+#             yield generated_text
 
 # 使用transformers内置流式输出（推荐方式）
 def summarize_stream_optimized(prompt: str):
@@ -287,23 +287,23 @@ print("开始推理...")
 import time
 start_time = time.time()
 
-# 单次推理
-summary =  result = summarize_with_console_stream(prompt)
-inference_time = time.time() - start_time
+# # 单次推理
+# summary =  result = summarize_with_console_stream(prompt)
+# inference_time = time.time() - start_time
 
-print(f"推理完成，耗时: {inference_time:.2f} 秒")
-print("=" * 60)
-print("推理结果:")
-print(summary)
-print("=" * 60)
+# print(f"推理完成，耗时: {inference_time:.2f} 秒")
+# print("=" * 60)
+# print("推理结果:")
+# print(summary)
+# print("=" * 60)
 
-# 显示 CPU 使用情况
-print("CPU 使用情况监控:")
-monitor_cpu()
+# # 显示 CPU 使用情况
+# print("CPU 使用情况监控:")
+# monitor_cpu()
 
-summary2 = summarize(prompt2)
-print("推理结果2:")
-print(summary2)
+# summary2 = summarize(prompt2)
+# print("推理结果2:")
+# print(summary2)
 
 # ===== 流式输出演示 =====
 print("\n" + "=" * 60)
@@ -319,21 +319,21 @@ def demo_streaming():
     # 方式1：使用优化的流式输出（推荐）
     # print("\n【方式1：优化流式输出】")
     # print("-" * 50)
-    # stream_start = time.time()
+    stream_start = time.time()
     
-    # try:
-    #     print("流式生成中... ")
-    #     for partial_text in summarize_stream_optimized(test_prompt):
-    #         # 实时更新显示
-    #         print(f"\r当前长度: {len(partial_text)} 字符", end="", flush=True)
+    try:
+        print("流式生成中... ")
+        for partial_text in summarize_stream_optimized(test_prompt):
+            # 实时更新显示
+            print(f"\r当前长度: {len(partial_text)} 字符", end="", flush=True)
         
-    #     stream_time = time.time() - stream_start
-    #     print(f"\n✅ 优化流式推理完成，耗时: {stream_time:.2f} 秒")
-    #     print("最终结果:")
-    #     print(partial_text)
+        stream_time = time.time() - stream_start
+        print(f"\n✅ 优化流式推理完成，耗时: {stream_time:.2f} 秒")
+        print("最终结果:")
+        print(partial_text)
         
-    # except Exception as e:
-    #     print(f"\n❌ 优化流式输出错误: {e}")
+    except Exception as e:
+        print(f"\n❌ 优化流式输出错误: {e}")
     
     # 方式2：控制台流式输出
     # print("\n" + "=" * 50)
