@@ -48,7 +48,7 @@ class EnhancedFunASR:
         self.punc_model = None
 
         # 流式配置参数
-        self.chunk_size = [0, 100, 50]  # [0, 10, 5] 600ms, [0, 8, 4] 480ms
+        self.chunk_size = [0, 50, 50]  # [0, 10, 5] 600ms, [0, 8, 4] 480ms
         self.encoder_chunk_look_back = 40  # encoder自注意力回望的chunk数量
         self.decoder_chunk_look_back = 10  # decoder交叉注意力回望的encoder chunk数量
 
@@ -286,7 +286,7 @@ def main():
     funasr = EnhancedFunASR()
 
     # 读取音频文件
-    wav_file = "/home/jbj/openai/whisper/test/out6.wav"
+    wav_file = "/home/jbj/openai/whisper/test/out9.wav"
     print(f"📁 读取音频文件: {wav_file}")
 
     try:
