@@ -1,9 +1,9 @@
 # =============================================================================
-# FunASR 语音识别项目 .gitignore 文件
+# FunASR 实时语音识别与会议总结系统 .gitignore
 # =============================================================================
 # 此文件定义了在Git版本控制中应该忽略的文件和目录
-# 适用于基于Python的FunASR语音识别项目
-# 创建日期: 2024
+# 适用于基于FunASR的实时语音识别和会议总结项目
+# 创建日期: 2025-09-18
 # =============================================================================
 
 # =============================================================================
@@ -51,6 +51,7 @@ venv.bak/
 conda-env/
 miniconda/
 anaconda/
+funasr-venv/
 
 # pip 相关文件
 pip-log.txt
@@ -119,13 +120,27 @@ models/
 pretrained_models/
 funasr_models/
 downloaded_models/
+modle/
 
 # 语音识别输出文件
 transcripts/
 results/
 output/
+outputs/
 recognition_results/
 asr_output/
+transcript_*.txt
+recording_*.wav
+
+# 会议总结相关文件
+meeting_summary_*.txt
+summary_*.txt
+
+# 说话人识别相关文件
+speaker_output/
+speaker_embeddings_*.npz
+enhanced_speaker_recognition.log
+speaker_recognition.log
 
 # FunASR 配置文件中的敏感信息
 config.local.*
@@ -135,6 +150,10 @@ local_settings.py
 # 模型推理结果
 inference_results/
 batch_results/
+
+# 测试输出
+test_output/
+test_results/
 
 # =============================================================================
 # 音频文件
@@ -262,6 +281,8 @@ error.log
 access.log
 app.log
 funasr.log
+websocket_server.log
+websocket_server_error.log
 
 # 系统日志
 *.out

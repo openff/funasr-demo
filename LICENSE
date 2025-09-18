@@ -1,0 +1,96 @@
+MIT License
+
+Copyright (c) 2025 FunASR Real-time Speech Recognition & Meeting Summary System
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+
+Third-Party Licenses and Acknowledgments
+
+This project incorporates several third-party libraries and models:
+
+1. FunASR (Apache License 2.0)
+   - Copyright (c) Alibaba DAMO Academy
+   - https://github.com/alibaba-damo-academy/FunASR
+
+2. Qwen2.5 (Apache License 2.0)
+   - Copyright (c) Alibaba Cloud
+   - https://github.com/QwenLM/Qwen2.5
+
+3. 3D-Speaker (Apache License 2.0)
+   - Copyright (c) Alibaba DAMO Academy
+   - https://github.com/alibaba-damo-academy/3D-Speaker
+
+4. ModelScope (Apache License 2.0)
+   - Copyright (c) Alibaba Cloud
+   - https://modelscope.cn/
+
+5. PyTorch (BSD License)
+   - Copyright (c) Facebook, Inc. and its affiliates
+   - https://pytorch.org/
+
+6. NumPy (BSD License)
+   - Copyright (c) NumPy Developers
+   - https://numpy.org/
+
+7. WebSockets (BSD License)
+   - Copyright (c) Aymeric Augustin and contributors
+   - https://websockets.readthedocs.io/
+
+All third-party libraries retain their original licenses and copyrights.
+Please refer to their respective repositories for detailed license information.
+
+================================================================================
+
+Model Licenses and Usage
+
+The AI models used in this project may have their own specific licenses:
+
+1. Paraformer Models
+   - License: Apache License 2.0
+   - Usage: Commercial and non-commercial use allowed
+
+2. Qwen2.5 Models
+   - License: Apache License 2.0
+   - Usage: Commercial and non-commercial use allowed
+
+3. CamPPlus Models
+   - License: Apache License 2.0
+   - Usage: Commercial and non-commercial use allowed
+
+Please ensure compliance with all applicable model licenses when using this software.
+
+================================================================================
+
+Disclaimer
+
+This software is provided for educational and research purposes. Users are
+responsible for ensuring compliance with all applicable laws and regulations
+when using this software, particularly regarding:
+
+- Data privacy and protection
+- Audio recording and processing
+- AI model usage and deployment
+- Commercial use restrictions
+
+The authors and contributors of this project are not liable for any misuse
+of the software or violation of applicable laws and regulations.
+
+================================================================================

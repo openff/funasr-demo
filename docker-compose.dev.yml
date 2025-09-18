@@ -1,0 +1,103 @@
+# =============================================================================
+# FunASR 开发环境 Docker Compose 覆盖配置
+# =============================================================================
+# 用于开发环境的 Docker Compose 覆盖配置
+# 使用方法: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # FunASR 开发服务配置
+  funasr-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev  # 开发环境 Dockerfile
+      target: development
+    volumes:
+      # 开发时挂载源代码，支持热重载
+      - .:/app
+      - /app/funasr-venv  # 排除虚拟环境目录
+    environment:
+      # 开发环境配置
+      - FLASK_ENV=development
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      - RELOAD=true
+    ports:
+      # 开发环境额外端口
+      - "8765:8765"  # WebSocket 服务
+      - "5000:5000"  # 调试端口
+    command: >
+      bash -c "
+        pip install -e . &&
+        python webstream/websocket_server.py --host 0.0.0.0 --port 8765 --debug
+      "
+
+  # 开发工具容器
+  dev-tools:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      target: dev-tools
+    container_name: funasr-dev-tools
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - funasr-network
+    profiles:
+      - dev-tools
+    command: tail -f /dev/null  # 保持容器运行
+
+  # 测试服务
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      target: testing
+    container_name: funasr-test
+    volumes:
+      - .:/app
+      - ./test-results:/app/test-results
+    environment:
+      - PYTHONPATH=/app
+      - TEST_ENV=docker
+    networks:
+      - funasr-network
+    profiles:
+      - testing
+    command: >
+      bash -c "
+        python -m pytest webstream/test/ -v --tb=short --junitxml=/app/test-results/junit.xml
+      "
+
+# 开发环境网络配置
+networks:
+  funasr-network:
+    external: false
+
+# =============================================================================
+# 开发环境使用说明
+# =============================================================================
+#
+# 1. 启动开发环境:
+#    docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# 2. 查看开发日志:
+#    docker-compose -f docker-compose.yml -f docker-compose.dev.yml logs -f funasr-server
+#
+# 3. 进入开发容器:
+#    docker-compose -f docker-compose.yml -f docker-compose.dev.yml exec funasr-server bash
+#
+# 4. 运行测试:
+#    docker-compose -f docker-compose.yml -f docker-compose.dev.yml --profile testing up test-runner
+#
+# 5. 启动开发工具:
+#    docker-compose -f docker-compose.yml -f docker-compose.dev.yml --profile dev-tools up -d dev-tools
+#
+# 6. 重新构建开发镜像:
+#    docker-compose -f docker-compose.yml -f docker-compose.dev.yml build funasr-server
+#
+# =============================================================================

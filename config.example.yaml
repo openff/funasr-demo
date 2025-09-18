@@ -1,0 +1,242 @@
+# =============================================================================
+# FunASR 实时语音识别与会议总结系统配置文件示例
+# =============================================================================
+# 复制此文件为 config.yaml 并根据实际环境修改配置
+# 配置文件优先级: 环境变量 > config.yaml > 默认值
+# =============================================================================
+
+# 服务器配置
+server:
+  # 服务器监听地址
+  host: "172.25.2.118"
+  # 服务器监听端口
+  port: 8765
+  # 最大连接数
+  max_connections: 100
+  # 连接超时时间 (秒)
+  timeout: 300
+  # 是否启用 SSL
+  ssl_enabled: false
+  # SSL 证书路径 (如果启用 SSL)
+  ssl_cert: ""
+  ssl_key: ""
+
+# 模型配置
+models:
+  # 模型文件基础路径
+  base_path: "/home/jbj/openai/modle"
+  
+  # ASR 模型配置
+  asr:
+    model_path: "funasr/paraformer-zh-streaming"
+    device: "cpu"  # cpu 或 cuda
+    batch_size: 1
+    chunk_size: 1024
+    
+  # VAD 模型配置
+  vad:
+    model_path: "funasr/fsmn-vad"
+    device: "cpu"
+    
+  # 标点预测模型配置
+  punctuation:
+    model_path: "funasr/ct-punc"
+    device: "cpu"
+    
+  # 说话人识别模型配置
+  speaker:
+    model_path: "funasr/speech_campplus_speaker-diarization_common"
+    sv_model_path: "funasr/speech_campplus_sv_zh-cn_16k-common"
+    device: "cpu"
+    # K-means 聚类配置
+    clustering:
+      enabled: true
+      n_clusters: 2
+      max_iter: 100
+      
+  # 文本摘要模型配置
+  summarization:
+    model_path: "txtModle/Qwen2.5-1.5B-Instruct"
+    device: "cpu"
+    max_length: 512
+    temperature: 0.7
+    top_p: 0.9
+
+# 音频处理配置
+audio:
+  # 采样率
+  sample_rate: 16000
+  # 声道数
+  channels: 1
+  # 音频块大小
+  chunk_size: 1024
+  # 支持的音频格式
+  supported_formats: ["wav", "mp3", "flac", "m4a"]
+  # 最大音频文件大小 (MB)
+  max_file_size: 100
+
+# 语音识别配置
+recognition:
+  # 是否启用实时识别
+  realtime_enabled: true
+  # 识别语言
+  language: "zh-cn"
+  # 最小音频长度 (秒)
+  min_audio_length: 0.5
+  # 最大音频长度 (秒)
+  max_audio_length: 30
+  # 静音检测阈值
+  silence_threshold: 0.01
+  # 静音持续时间 (秒)
+  silence_duration: 2.0
+
+# 摘要生成配置
+summary:
+  # 是否启用自动摘要
+  auto_summary_enabled: true
+  # 摘要触发条件 (文本长度)
+  trigger_length: 500
+  # 摘要最大长度
+  max_length: 200
+  # 摘要生成间隔 (秒)
+  generation_interval: 60
+
+# 会议总结配置
+meeting_summary:
+  # 是否启用会议总结
+  enabled: true
+  # 最小摘要片段数量
+  min_summary_count: 2
+  # 总结最大长度
+  max_length: 1000
+  # 是否自动保存
+  auto_save: true
+  # 保存格式
+  save_format: "txt"  # txt, json, markdown
+
+# 输出配置
+output:
+  # 输出目录
+  directory: "./output"
+  # 是否保存音频文件
+  save_audio: true
+  # 是否保存转录文本
+  save_transcript: true
+  # 是否保存摘要
+  save_summary: true
+  # 是否保存会议总结
+  save_meeting_summary: true
+  # 文件命名格式
+  filename_format: "{type}_{client_id}_{timestamp}"
+  # 文件保留天数
+  retention_days: 30
+
+# 日志配置
+logging:
+  # 日志级别 (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+  level: "INFO"
+  # 日志文件路径
+  file: "./output/websocket_server.log"
+  # 错误日志文件路径
+  error_file: "./output/websocket_server_error.log"
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  # 日志文件最大大小 (MB)
+  max_size: 10
+  # 日志文件备份数量
+  backup_count: 5
+  # 是否输出到控制台
+  console_output: true
+
+# 性能配置
+performance:
+  # 是否启用性能监控
+  monitoring_enabled: true
+  # 性能统计间隔 (秒)
+  stats_interval: 60
+  # 内存使用警告阈值 (MB)
+  memory_warning_threshold: 1024
+  # CPU 使用警告阈值 (%)
+  cpu_warning_threshold: 80
+  # 是否启用缓存
+  cache_enabled: true
+  # 缓存大小 (MB)
+  cache_size: 256
+
+# 安全配置
+security:
+  # 是否启用 IP 白名单
+  ip_whitelist_enabled: false
+  # IP 白名单
+  ip_whitelist: []
+  # 是否启用认证
+  auth_enabled: false
+  # API 密钥
+  api_key: ""
+  # 是否启用 CORS
+  cors_enabled: true
+  # 允许的来源
+  cors_origins: ["*"]
+
+# 数据库配置 (可选)
+database:
+  # 数据库类型 (sqlite, mysql, postgresql)
+  type: "sqlite"
+  # 数据库连接字符串
+  url: "sqlite:///funasr.db"
+  # 连接池大小
+  pool_size: 5
+  # 是否启用数据库日志
+  echo: false
+
+# 缓存配置 (可选)
+cache:
+  # 缓存类型 (memory, redis)
+  type: "memory"
+  # Redis 配置 (如果使用 Redis)
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+    password: ""
+    
+# 监控配置 (可选)
+monitoring:
+  # 是否启用 Prometheus 监控
+  prometheus_enabled: false
+  # Prometheus 监控端口
+  prometheus_port: 9090
+  # 健康检查端点
+  health_check_enabled: true
+  # 健康检查路径
+  health_check_path: "/health"
+
+# 开发配置
+development:
+  # 是否启用调试模式
+  debug: false
+  # 是否启用热重载
+  reload: false
+  # 是否启用详细日志
+  verbose: false
+  # 测试模式
+  test_mode: false
+
+# =============================================================================
+# 配置文件使用说明
+# =============================================================================
+#
+# 1. 复制配置文件:
+#    cp config.example.yaml config.yaml
+#
+# 2. 修改配置:
+#    编辑 config.yaml 文件，根据实际环境调整配置
+#
+# 3. 环境变量覆盖:
+#    可以使用环境变量覆盖配置文件中的设置
+#    例如: export FUNASR_SERVER_HOST=0.0.0.0
+#
+# 4. 配置验证:
+#    启动服务时会自动验证配置文件的有效性
+#
+# =============================================================================

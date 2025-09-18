@@ -1,0 +1,135 @@
+# =============================================================================
+# FunASR 实时语音识别与会议总结系统 Docker Compose 配置
+# =============================================================================
+# 用于快速部署 FunASR 系统的 Docker Compose 配置文件
+# 支持开发和生产环境
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # FunASR 主服务
+  funasr-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: funasr-server
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    volumes:
+      # 模型文件挂载 (请根据实际路径调整)
+      - /home/jbj/openai/modle:/app/models:ro
+      # 输出文件挂载
+      - ./output:/app/output
+      # 日志文件挂载
+      - ./logs:/app/logs
+      # 配置文件挂载 (可选)
+      - ./config:/app/config:ro
+    environment:
+      # 服务配置
+      - HOST=0.0.0.0
+      - PORT=8765
+      - DEVICE=cpu
+      # 日志配置
+      - LOG_LEVEL=INFO
+      - LOG_FILE=/app/logs/funasr.log
+      # 模型路径配置
+      - ASR_MODEL_PATH=/app/models/funasr/paraformer-zh-streaming
+      - VAD_MODEL_PATH=/app/models/funasr/fsmn-vad
+      - PUNC_MODEL_PATH=/app/models/funasr/ct-punc
+      - SPEAKER_MODEL_PATH=/app/models/funasr/speech_campplus_speaker-diarization_common
+      - QWEN_MODEL_PATH=/app/models/txtModle/Qwen2.5-1.5B-Instruct
+    networks:
+      - funasr-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8765/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Nginx 反向代理 (可选)
+  nginx:
+    image: nginx:alpine
+    container_name: funasr-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./webstream:/usr/share/nginx/html:ro
+    depends_on:
+      - funasr-server
+    networks:
+      - funasr-network
+
+  # Redis 缓存 (可选，用于会话管理)
+  redis:
+    image: redis:alpine
+    container_name: funasr-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - funasr-network
+    command: redis-server --appendonly yes
+
+  # 监控服务 (可选)
+  prometheus:
+    image: prom/prometheus
+    container_name: funasr-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - funasr-network
+
+# 网络配置
+networks:
+  funasr-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# 数据卷配置
+volumes:
+  redis-data:
+    driver: local
+  prometheus-data:
+    driver: local
+
+# =============================================================================
+# 使用说明
+# =============================================================================
+#
+# 1. 启动所有服务:
+#    docker-compose up -d
+#
+# 2. 仅启动 FunASR 服务:
+#    docker-compose up -d funasr-server
+#
+# 3. 查看日志:
+#    docker-compose logs -f funasr-server
+#
+# 4. 停止服务:
+#    docker-compose down
+#
+# 5. 重新构建并启动:
+#    docker-compose up -d --build
+#
+# 6. 进入容器调试:
+#    docker-compose exec funasr-server bash
+#
+# =============================================================================
+
+# 开发环境配置 (docker-compose.dev.yml)
+# 使用方法: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d
