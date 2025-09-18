@@ -311,29 +311,46 @@ print("流式输出演示:")
 print("=" * 60)
 
 def demo_streaming():
-    """演示流式输出效果"""
-    test_prompt = "请简单介绍一下人工智能的发展历程，包含关键的里程碑事件。"
-    
-    print(f"问题: {test_prompt}")
+    test_prompt = """
+你是一个专业的会议记录员，需要对提供的会议转录文本进行高度精炼且全面的总结。
+**核心要求：**
+1.  **内容全面：** 总结必须完全覆盖文本中的所有核心事件、观点、批评和事实依据。要点数量**不设上限，完全由文本的信息量决定**，确保无重要信息遗漏。
+2.  **格式严格：** 输出必须严格遵循“**总体标题**”后接“**数字序号列表**”的格式。列表前不允许有任何其他文字。
+3.  **语言风格：** 语言需极度简洁、专业，直接陈述事实与结论，并保留原文中的**关键人物姓名、具体引用和核心论据**。
+**总结格式模板：**
+**此处填写总体标题**
+1.  [第一条要点，包含具体细节]
+2.  [第二条要点，包含具体细节]
+3.  [第三条要点，包含具体细节]
+... (根据内容动态增加更多要点)
+**请总结以下转录文本：**
+国足的这场耻辱性的大败已经成为了这两天中国体育界最大的话题。我们来看一下前国脚樊志毅对此的点评，一项直性子的范大将军直言道，国足这样输球，
+直怕是连面子都不要了。你说职能部门，职能部门一一届、一届、一届花了多少个足球协会主席了？改过不了，换汤不换药啊，人家卡马球也有理由说的，
+我带的是什么队啊？我带的西班牙队啊，你一批批的是什么人啊，你叫我带中国足球，现在什么水平？就这么几个人，你赵鹏什么都在踢，足会他能踢吗？
+踢不了，就这个能力知道吗？这下下去我要输液来了，你泰国队输完输越来在送缅甸，现在没人输了。另一方面来说，中国队是备战二零一八世界杯。
+最早我觉得你我已经说了，你像这样的比赛本身就没有打好基础，你能跟我保证在一七年或者一六年这样关键的比赛他能能赢啊，务实一点，我确认什么？
+我把自己战术打法足球的这个理念先搞懂，小高带的蛮好的，你把他去换了干什么？你告诉我在合肥输个一比五，你都要告诉我怎么解释呢？他脸脸都不要了。
+"""
+    #print(f"问题: {test_prompt}")
     
     # 方式1：使用优化的流式输出（推荐）
     # print("\n【方式1：优化流式输出】")
     # print("-" * 50)
     stream_start = time.time()
     
-    try:
-        print("流式生成中... ")
-        for partial_text in summarize_stream_optimized(test_prompt):
-            # 实时更新显示
-            print(f"\r当前长度: {len(partial_text)} 字符", end="", flush=True)
+    # try:
+    #     print("流式生成中... ")
+    #     for partial_text in summarize_stream_optimized(test_prompt):
+    #         # 实时更新显示
+    #         print(f"\r当前长度: {len(partial_text)} 字符", end="", flush=True)
         
-        stream_time = time.time() - stream_start
-        print(f"\n✅ 优化流式推理完成，耗时: {stream_time:.2f} 秒")
-        print("最终结果:")
-        print(partial_text)
+    #     stream_time = time.time() - stream_start
+    #     print(f"\n✅ 优化流式推理完成，耗时: {stream_time:.2f} 秒")
+    #     print("最终结果:")
+    #     print(partial_text)
         
-    except Exception as e:
-        print(f"\n❌ 优化流式输出错误: {e}")
+    # except Exception as e:
+    #     print(f"\n❌ 优化流式输出错误: {e}")
     
     # 方式2：控制台流式输出
     # print("\n" + "=" * 50)
@@ -341,14 +358,14 @@ def demo_streaming():
     # print("-" * 50)
     # print("实时输出（边生成边显示）:")
     
-    # console_start = time.time()
-    # try:
-    #     result = summarize_with_console_stream(test_prompt)
-    #     console_time = time.time() - console_start
-    #     print(f"\n✅ 控制台流式推理完成，耗时: {console_time:.2f} 秒")
-    # except Exception as e:
-    #     print(f"\n❌ 控制台流式输出错误: {e}")
-    #     result = summarize(test_prompt)
+    console_start = time.time()
+    try:
+        result = summarize_with_console_stream(test_prompt)
+        console_time = time.time() - console_start
+        print(f"\n✅ 控制台流式推理完成，耗时: {console_time:.2f} 秒")
+    except Exception as e:
+        print(f"\n❌ 控制台流式输出错误: {e}")
+        result = summarize(test_prompt)
     
     # # 方式3：对比普通推理
     # print("\n" + "=" * 50)

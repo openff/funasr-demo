@@ -32,6 +32,8 @@ from pathlib import Path
 from typing import Optional, Dict, Any, List, Tuple
 import signal
 
+from qwen25_model import Qwen25Model
+
 # 检查并导入必要的依赖
 try:
     import numpy as np
@@ -118,7 +120,21 @@ class EnhancedWebSocketASRServer:
         self.punc_model = None
         self.speaker_pipeline = None
         self.enhanced_speaker_recognizer = None  # 增强说话人识别器
-
+        self.qwen25_model = Qwen25Model()
+        self.qwen25_prompt_prefix = """
+你是一个专业的会议记录员，需要对提供的会议转录文本进行高度精炼且全面的总结。
+**核心要求：**
+1.  **内容全面：** 总结必须完全覆盖文本中的所有核心事件、观点、批评和事实依据。要点数量**不设上限，完全由文本的信息量决定**，确保无重要信息遗漏。
+2.  **格式严格：** 输出必须严格遵循“**总体标题**”后接“**数字序号列表**”的格式。列表前不允许有任何其他文字。
+3.  **语言风格：** 语言需极度简洁、专业，直接陈述事实与结论，并保留原文中的**关键人物姓名、具体引用和核心论据**。
+**总结格式模板：**
+**此处填写总体标题**
+1.  [第一条要点，包含具体细节]
+2.  [第二条要点，包含具体细节]
+3.  [第三条要点，包含具体细节]
+... (根据内容动态增加更多要点)
+**请总结以下转录文本：**
+"""
         # 系统状态
         self.is_running = False
 
@@ -370,6 +386,7 @@ class EnhancedWebSocketASRServer:
                 'recognition_cache': {},
                 'speaker_buffer': [],  # 说话人识别音频缓冲区
                 'accumulated_text': [],  # 累积的文本用于摘要
+                'parent_summary' : [], #累计每次总结。
                 'speaker_segments': [],  # 说话人分段信息
                 'current_speaker': None,  # 当前说话人
                 'stats': {
@@ -747,7 +764,7 @@ class EnhancedWebSocketASRServer:
 
         client_data = self.clients[client_id]
         accumulated_text = client_data.get('accumulated_text', [])
-
+        parent_summary = client_data.get('accumulated_text', [])
         if not accumulated_text:
             return "暂无转录内容可供摘要"
 
@@ -764,6 +781,16 @@ class EnhancedWebSocketASRServer:
             # 输入：然后我再说一下我们这个议程哈就是我会
             # 输出：然后我再说一下我们这个议程哈，就是我。
 
+            prompt_prefix = self.qwen25_prompt_prefix + processed_text
+            logger.info(f"客户端 {client_id} Qwen25输入: {prompt_prefix}")
+            result = self.qwen25_model.generate_blocking(prompt_prefix)
+            logger.info(f"客户端 {client_id} Qwen25输出: {result}")
+
+            if(result):
+                parent_summary.append(result)
+                accumulated_text.clear()
+            else:
+                return "暂无转录内容可供摘要"
             # 按句号分割处理后的文本
             # sentences = processed_text.split('。')
             # sentences = [s.strip() for s in sentences if s.strip()]
@@ -785,11 +812,11 @@ class EnhancedWebSocketASRServer:
             # summary_parts.append(f"   • 会话时长: {session_duration:.1f}秒")
             # summary_parts.append("")
 
-            # CT-PUNC处理对比
-            summary_parts.append("🔧 CT-PUNC标点预测处理:")
-            summary_parts.append(f"   原始文本: {full_text}")
-            summary_parts.append(f"   处理后文本: {processed_text}")
-            summary_parts.append("")
+            # # CT-PUNC处理对比
+            # summary_parts.append("🔧 CT-PUNC标点预测处理:")
+            # summary_parts.append(f"   原始文本: {full_text}")
+            summary_parts.append(f"CT-PUNC处理后文本: {processed_text}")
+            summary_parts.append(f"qwen2.5处理后文本: {result}")
 
             #增加deepseek-ai/DeepSeek-R1-Distill-Qwen-7B模块，总结后的内容返回。
 
