@@ -252,6 +252,24 @@
             font-family: 'Courier New', monospace;
         }
 
+        .meeting-summary-item {
+            background: #fff8e1;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff9800;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            white-space: pre-line;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        .meeting-summary-item h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
         .result-time {
             color: #666;
             font-size: 0.9em;
@@ -349,6 +367,7 @@
             <button class="btn btn-primary" id="recordBtn" onclick="toggleRecording()" disabled>开始录音</button>
             <button class="btn btn-danger" id="stopBtn" onclick="stopRecording()" disabled>停止录音</button>
             <button class="btn btn-secondary" id="summaryBtn" onclick="requestSummary()" disabled>生成摘要</button>
+            <button class="btn btn-secondary" id="meetingSummaryBtn" onclick="requestMeetingSummary()" disabled>会议总结</button>
         </div>
 
         <div class="results">
@@ -368,6 +387,16 @@
             </h3>
             <div id="summaryContent">
                 <div class="no-results">暂无摘要内容</div>
+            </div>
+        </div>
+
+        <div class="results" id="meetingSummarySection" style="display: none;">
+            <h3>
+                📋 会议总结报告
+                <button class="clear-btn" onclick="clearMeetingSummary()">清空</button>
+            </h3>
+            <div id="meetingSummaryContent">
+                <div class="no-results">暂无会议总结内容</div>
             </div>
         </div>
 

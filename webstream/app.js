@@ -51,10 +51,13 @@ class ASRClient {
         this.recordBtn = document.getElementById('recordBtn');
         this.stopBtn = document.getElementById('stopBtn');
         this.summaryBtn = document.getElementById('summaryBtn');
+        this.meetingSummaryBtn = document.getElementById('meetingSummaryBtn');
         this.serverUrlInput = document.getElementById('serverUrl');
         this.resultsList = document.getElementById('resultsList');
         this.summarySection = document.getElementById('summarySection');
         this.summaryContent = document.getElementById('summaryContent');
+        this.meetingSummarySection = document.getElementById('meetingSummarySection');
+        this.meetingSummaryContent = document.getElementById('meetingSummaryContent');
 
         // 统计元素
         this.connectionTimeElement = document.getElementById('connectionTime');
@@ -126,6 +129,7 @@ class ASRClient {
                 this.connectBtn.textContent = '断开连接';
                 this.recordBtn.disabled = false;
                 this.summaryBtn.disabled = false;
+                this.meetingSummaryBtn.disabled = false;
                 console.log('WebSocket连接已建立');
             };
             
@@ -140,6 +144,7 @@ class ASRClient {
                 this.recordBtn.disabled = true;
                 this.stopBtn.disabled = true;
                 this.summaryBtn.disabled = true;
+                this.meetingSummaryBtn.disabled = true;
                 if (this.isRecording) {
                     this.stopRecording();
                 }
@@ -184,6 +189,10 @@ class ASRClient {
 
                 case 'summary_result':
                     this.displaySummary(message.summary, message.timestamp);
+                    break;
+
+                case 'meeting_summary_result':
+                    this.displayMeetingSummary(message.meeting_summary, message.timestamp);
                     break;
 
                 case 'error':
@@ -448,6 +457,39 @@ class ASRClient {
         console.log('摘要生成完成:', summary);
     }
 
+    // 显示会议总结结果
+    displayMeetingSummary(meetingSummary, timestamp) {
+        // 显示会议总结区域
+        this.meetingSummarySection.style.display = 'block';
+
+        // 移除"暂无会议总结内容"提示
+        const noMeetingSummary = this.meetingSummaryContent.querySelector('.no-results');
+        if (noMeetingSummary) {
+            noMeetingSummary.remove();
+        }
+
+        // 创建会议总结元素
+        const meetingSummaryItem = document.createElement('div');
+        meetingSummaryItem.className = 'meeting-summary-item';
+
+        const timeElement = document.createElement('div');
+        timeElement.className = 'result-time';
+        timeElement.textContent = `生成时间: ${new Date(timestamp).toLocaleString()}`;
+
+        const summaryElement = document.createElement('div');
+        summaryElement.className = 'meeting-summary-text';
+        summaryElement.textContent = meetingSummary;
+
+        meetingSummaryItem.appendChild(timeElement);
+        meetingSummaryItem.appendChild(summaryElement);
+
+        // 清空之前的会议总结并添加新总结
+        this.meetingSummaryContent.innerHTML = '';
+        this.meetingSummaryContent.appendChild(meetingSummaryItem);
+
+        console.log('会议总结生成完成:', meetingSummary);
+    }
+
     // 请求生成摘要
     requestSummary() {
         if (!this.isConnected || !this.websocket) {
@@ -478,7 +520,38 @@ class ASRClient {
             alert('请求摘要失败: ' + error.message);
         }
     }
-    
+
+    // 请求生成会议总结
+    requestMeetingSummary() {
+        if (!this.isConnected || !this.websocket) {
+            alert('请先连接到服务器');
+            return;
+        }
+
+        try {
+            const message = {
+                type: 'request_meeting_summary',
+                timestamp: new Date().toISOString()
+            };
+
+            this.websocket.send(JSON.stringify(message));
+            console.log('已请求生成会议总结');
+
+            // 临时禁用按钮防止重复请求
+            this.meetingSummaryBtn.disabled = true;
+            this.meetingSummaryBtn.textContent = '生成中...';
+
+            setTimeout(() => {
+                this.meetingSummaryBtn.disabled = false;
+                this.meetingSummaryBtn.textContent = '会议总结';
+            }, 5000); // 会议总结可能需要更长时间
+
+        } catch (error) {
+            console.error('请求会议总结失败:', error);
+            alert('请求会议总结失败: ' + error.message);
+        }
+    }
+
     // 更新状态显示
     updateStatus(message, className) {
         this.statusElement.textContent = message;
@@ -533,6 +606,12 @@ class ASRClient {
         this.summaryContent.innerHTML = '<div class="no-results">暂无摘要内容</div>';
         this.summarySection.style.display = 'none';
     }
+
+    // 清空会议总结
+    clearMeetingSummary() {
+        this.meetingSummaryContent.innerHTML = '<div class="no-results">暂无会议总结内容</div>';
+        this.meetingSummarySection.style.display = 'none';
+    }
 }
 
 // 全局实例
@@ -570,6 +649,14 @@ function requestSummary() {
     asrClient.requestSummary();
 }
 
+function requestMeetingSummary() {
+    asrClient.requestMeetingSummary();
+}
+
 function clearSummary() {
     asrClient.clearSummary();
+}
+
+function clearMeetingSummary() {
+    asrClient.clearMeetingSummary();
 }

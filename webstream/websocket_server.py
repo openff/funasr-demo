@@ -127,13 +127,43 @@ class EnhancedWebSocketASRServer:
 1.  **内容全面：** 总结必须完全覆盖文本中的所有核心事件、观点、批评和事实依据。要点数量**不设上限，完全由文本的信息量决定**，确保无重要信息遗漏。
 2.  **格式严格：** 输出必须严格遵循“**总体标题**”后接“**数字序号列表**”的格式。列表前不允许有任何其他文字。
 3.  **语言风格：** 语言需极度简洁、专业，直接陈述事实与结论，并保留原文中的**关键人物姓名、具体引用和核心论据**。
-**总结格式模板：**
-**此处填写总体标题**
+总结格式模板：
+**[此处填写总体标题]**
 1.  [第一条要点，包含具体细节]
 2.  [第二条要点，包含具体细节]
 3.  [第三条要点，包含具体细节]
 ... (根据内容动态增加更多要点)
-**请总结以下转录文本：**
+请总结以下转录文本：
+"""
+
+        # 会议总结的提示词模板
+        self.meeting_summary_prompt_prefix = """
+你是一个专业的会议记录员，需要对提供的会议转录文本进行高度精炼且全面的总结。
+**核心要求：**
+1.  **内容全面：** 总结必须完全覆盖文本中的所有核心事件、观点、批评和事实依据。要点数量**不设上限，完全由文本的信息量决定**，确保无重要信息遗漏。
+2.  **格式严格：** 输出必须严格遵循“**总体标题**”后接“**数字序号列表**”的格式。列表前不允许有任何其他文字。
+3.  **语言风格：** 语言需极度简洁、专业，直接陈述事实与结论，并保留原文中的**关键人物姓名、具体引用和核心论据**。
+**总结格式模板：**
+**[此处填写总体标题]**
+🎯 **主要议题**
+1. [议题一]
+2. [议题二]
+3. [议题三]
+✅ **关键决策与结论**
+1. [决策一]
+2. [决策二]
+3. [决策三]
+⏰ **重要时间节点**
+1. [时间节点一]
+2. [时间节点二]
+👥 **责任人分配**
+1. [责任人一]：[具体任务]
+2. [责任人二]：[具体任务]
+📝 **后续行动项**
+1. [行动项一]
+2. [行动项二]
+... (根据内容动态增加更多要点)
+请总结以下转录文本：
 """
         # 系统状态
         self.is_running = False
@@ -764,7 +794,7 @@ class EnhancedWebSocketASRServer:
 
         client_data = self.clients[client_id]
         accumulated_text = client_data.get('accumulated_text', [])
-        parent_summary = client_data.get('accumulated_text', [])
+        parent_summary = client_data.get('parent_summary', [])
         if not accumulated_text:
             return "暂无转录内容可供摘要"
 
@@ -857,6 +887,113 @@ class EnhancedWebSocketASRServer:
         except Exception as e:
             logger.error(f"摘要生成失败: {e}")
             return f"摘要生成失败: {str(e)}"
+
+    def generate_meeting_summary(self, client_id: str) -> str:
+        """
+        生成会议总结，基于 parent_summary 中积累的所有摘要片段进行二次汇总
+
+        Args:
+            client_id: 客户端ID
+
+        Returns:
+            生成的会议总结报告
+        """
+        if client_id not in self.clients:
+            return "会话不存在"
+
+        client_data = self.clients[client_id]
+        parent_summary = client_data.get('parent_summary', [])
+
+        if not parent_summary:
+            return "暂无摘要数据可供会议总结，请先进行一些对话并生成摘要"
+
+        try:
+            # 合并所有摘要片段
+            all_summaries = "\n\n".join([f"摘要片段 {i+1}:\n{summary}" for i, summary in enumerate(parent_summary)])
+            logger.info(f"客户端 {client_id} 会议总结输入摘要片段数量: {len(parent_summary)}")
+            logger.debug(f"客户端 {client_id} 合并的摘要内容: {all_summaries}")
+
+            # 构建会议总结提示词
+            meeting_prompt = self.meeting_summary_prompt_prefix + all_summaries
+            logger.info(f"客户端 {client_id} 会议总结Qwen25输入长度: {len(meeting_prompt)} 字符")
+
+            # 使用 Qwen2.5 模型生成会议总结
+            meeting_summary = self.qwen25_model.generate_blocking(meeting_prompt)
+            logger.info(f"客户端 {client_id} 会议总结Qwen25输出: {meeting_summary}")
+
+            if not meeting_summary or not meeting_summary.strip():
+                return "会议总结生成失败，请稍后重试"
+
+            # 添加统计信息
+            summary_stats = []
+            summary_stats.append("=" * 50)
+            summary_stats.append("📊 会议总结统计信息")
+            summary_stats.append("=" * 50)
+            summary_stats.append(f"摘要片段数量: {len(parent_summary)}")
+            summary_stats.append(f"总结生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+            summary_stats.append(f"客户端ID: {client_id}")
+
+            # 会话统计
+            session_duration = time.time() - client_data['stats']['start_time']
+            summary_stats.append(f"会话总时长: {session_duration:.1f}秒")
+            summary_stats.append(f"识别次数: {client_data['stats'].get('recognition_count', 0)}")
+            summary_stats.append(f"说话人切换次数: {client_data['stats'].get('speaker_changes', 0)}")
+
+            # 增强说话人识别统计
+            if self.enhanced_speaker_recognizer:
+                try:
+                    speaker_stats = self.enhanced_speaker_recognizer.get_speaker_statistics()
+                    summary_stats.append(f"识别的说话人数: {speaker_stats['total_speakers']}")
+                    summary_stats.append(f"音频段数量: {speaker_stats['total_segments']}")
+                except Exception as e:
+                    logger.warning(f"获取说话人统计信息失败: {e}")
+
+            summary_stats.append("=" * 50)
+
+            # 组合最终结果
+            final_result = meeting_summary + "\n\n" + "\n".join(summary_stats)
+
+            # 保存会议总结到文件
+            self._save_meeting_summary(client_id, final_result)
+
+            return final_result
+
+        except Exception as e:
+            logger.error(f"会议总结生成失败: {e}")
+            return f"会议总结生成失败: {str(e)}"
+
+    def _save_meeting_summary(self, client_id: str, meeting_summary: str):
+        """
+        保存会议总结到文件
+
+        Args:
+            client_id: 客户端ID
+            meeting_summary: 会议总结内容
+        """
+        if client_id not in self.clients:
+            return
+
+        try:
+            client_data = self.clients[client_id]
+
+            # 生成会议总结文件路径
+            session_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            summary_file_path = self.output_dir / f"meeting_summary_{client_id}_{session_timestamp}.txt"
+
+            # 保存会议总结
+            with open(summary_file_path, 'w', encoding='utf-8') as f:
+                f.write(f"# 会议总结报告\n")
+                f.write(f"# 生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+                f.write(f"# 客户端ID: {client_id}\n")
+                f.write(f"# 基于摘要片段数量: {len(client_data.get('parent_summary', []))}\n")
+                f.write(f"# " + "="*50 + "\n\n")
+                f.write(meeting_summary)
+                f.flush()
+
+            logger.info(f"客户端 {client_id} 会议总结已保存到: {summary_file_path}")
+
+        except Exception as e:
+            logger.error(f"保存会议总结失败: {e}")
 
     def _save_transcript(self, client_id: str, timestamp: str, asr_text: str, speaker_id: Optional[int] = None):
         """
@@ -1159,6 +1296,17 @@ class EnhancedWebSocketASRServer:
                         await websocket.send(json.dumps({
                             "type": "summary_result",
                             "summary": summary,
+                            "timestamp": datetime.now().isoformat()
+                        }))
+
+                    elif data.get("type") == "request_meeting_summary":
+                        # 生成会议总结请求
+                        logger.info(f"客户端 {client_id} 请求生成会议总结")
+                        meeting_summary = self.generate_meeting_summary(client_id)
+
+                        await websocket.send(json.dumps({
+                            "type": "meeting_summary_result",
+                            "meeting_summary": meeting_summary,
                             "timestamp": datetime.now().isoformat()
                         }))
 
